@@ -1,4 +1,5 @@
 from datetime import datetime
+import importlib.util
 import ipaddress
 import json
 from pathlib import Path
@@ -6,19 +7,28 @@ import re
 from urllib.parse import urlparse
 
 MAX_TOURS = 4
+DOSSIER_OUTILS = Path(__file__).resolve().parent
 MOTS_PIEGES = ("login", "connexion", "verify", "securite", "urgent", "banque")
 RACCOURCISSEURS = ("bit.ly", "tinyurl.com", "t.co", "is.gd", "cutt.ly")
 DOSSIER_SKILLS = Path("skills")
 FICHIER_MEMOIRE = Path("memoire-indices.json")
 FICHIER_RAPPORT = Path("rapport-incident.md")
+MOTIF_FICHIER = re.compile(r"\b[\w\u202d\u202e.-]+\.[a-zA-Z0-9]{2,7}\b")
 
+def charger_outil(nom_module, nom_fichier):
+    chemin = DOSSIER_OUTILS / nom_fichier
+    if not chemin.is_file():
+        return None
+    spec = importlib.util.spec_from_file_location(nom_module, chemin)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
 
 def ajouter_unique(liste, element):
     if element not in liste:
         liste.append(element)
         return True
     return False
-
 
 def planificateur(texte, faits_faits):
     bas = texte.lower()
@@ -29,10 +39,13 @@ def planificateur(texte, faits_faits):
         taches.append("url_hors_ligne")
     if any(k in bas for k in ("status=", "path=", "404", "401", "403")) and "rafale_journaux" not in faits_faits:
         taches.append("rafale_journaux")
+    if "texte_unicode" not in faits_faits:
+        taches.append("texte_unicode")
+    if MOTIF_FICHIER.search(texte) and "nom_fichier" not in faits_faits:
+        taches.append("nom_fichier")
     if "skills" not in faits_faits:
         taches.append("skills")
     return taches
-
 
 def agent_email(lignes, graphe):
     def domaine(ligne):
@@ -54,7 +67,6 @@ def agent_email(lignes, graphe):
         if f"{proto}=fail" in auth or f"{proto}=softfail" in auth:
             nouveau |= ajouter_unique(graphe["indices"], f"{proto.upper()} en échec")
     return nouveau
-
 
 def agent_url(lignes, graphe):
     urls = re.findall(r"https?://[^\s]+", "\n".join(lignes))
@@ -80,7 +92,6 @@ def agent_url(lignes, graphe):
         ajouter_unique(graphe["actions"], "Ne pas ouvrir le lien et bloquer le domaine fictif.")
     return nouveau
 
-
 def agent_journaux(lignes, graphe):
     chemins = set(re.findall(r"path=([^\s]+)", "\n".join(lignes)))
     erreurs = sum(1 for l in lignes if any(code in l for code in ("status=401", "status=403", "status=404")))
@@ -92,6 +103,31 @@ def agent_journaux(lignes, graphe):
         )
     return False
 
+def agent_texte(lignes, graphe):
+    mod = charger_outil("check_texte", "check-texte.py")
+    if mod is None:
+        return False
+    alertes = mod.analyser_texte("\n".join(lignes))
+    nouveau = False
+    for alerte in alertes:
+        nouveau |= ajouter_unique(graphe["indices"], alerte)
+    if alertes:
+        ajouter_unique(graphe["actions"], "Ressaisir l'adresse ou le texte à la main sans copier-coller.")
+    return nouveau
+
+def agent_fichier(lignes, graphe):
+    mod = charger_outil("check_fichier", "check-fichier.py")
+    if mod is None:
+        return False
+    nouveau = False
+    trouve = False
+    for candidat in MOTIF_FICHIER.findall("\n".join(lignes)):
+        for alerte in mod.analyser_nom_fichier(candidat):
+            trouve = True
+            nouveau |= ajouter_unique(graphe["indices"], f"{candidat} : {alerte}")
+    if trouve:
+        ajouter_unique(graphe["actions"], "Ne pas ouvrir la pièce jointe fictive et l'isoler.")
+    return nouveau
 
 def agent_skills(lignes, graphe):
     if not DOSSIER_SKILLS.is_dir():
@@ -115,7 +151,6 @@ def agent_skills(lignes, graphe):
                 ajouter_unique(graphe["actions"], action)
     return nouveau
 
-
 def agent_memoire(graphe):
     memoire = {"domaines_vus": {}}
     if FICHIER_MEMOIRE.is_file():
@@ -132,7 +167,6 @@ def agent_memoire(graphe):
 
     FICHIER_MEMOIRE.write_text(json.dumps(memoire, indent=2, ensure_ascii=False), encoding="utf-8")
 
-
 def agent_verificateur(executees, graphe):
     score = len(graphe["indices"]) + 2 * len(graphe["repetitions"])
     if len(executees) >= 3 or score >= 5:
@@ -140,7 +174,6 @@ def agent_verificateur(executees, graphe):
     if score >= 2:
         return "MODÉRÉ", "Signaux présents mais limités."
     return "FAIBLE", "Aucun signal fort ou indice isolé à surveiller simplement."
-
 
 def validation_humaine(actions):
     decisions = []
@@ -152,7 +185,6 @@ def validation_humaine(actions):
         statut = "APPROUVÉE" if rep in ("o", "oui", "y", "yes") else "REFUSÉE"
         decisions.append((action, statut))
     return decisions
-
 
 def exporter_rapport(journal, graphe, gravite, motif, decisions):
     horodatage = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
@@ -178,9 +210,8 @@ def exporter_rapport(journal, graphe, gravite, motif, decisions):
         lignes.append("- Aucune action urgente.")
     FICHIER_RAPPORT.write_text("\n".join(lignes) + "\n", encoding="utf-8")
 
-
 def main():
-    print("Agent défensif autonome v5 (boucle bornée, mode FICTIF hors ligne).")
+    print("Agent défensif autonome v6 (boucle bornée + Unicode + fichiers, mode FICTIF).")
     print("Colle un scénario fictif (ligne vide pour lancer la boucle) :")
     lignes = []
     while True:
@@ -198,6 +229,8 @@ def main():
         "identite_email": agent_email,
         "url_hors_ligne": agent_url,
         "rafale_journaux": agent_journaux,
+        "texte_unicode": agent_texte,
+        "nom_fichier": agent_fichier,
         "skills": agent_skills,
     }
     executees = set()
@@ -213,23 +246,3 @@ def main():
         nouveaux_indices = False
         for tache in taches:
             executees.add(tache)
-            nouveaux_indices |= registre[tache](lignes, graphe)
-        msg = f"Tour {tour} : {', '.join(taches)} -> {'nouveaux indices' if nouveaux_indices else 'aucun nouvel indice'}"
-        journal.append(msg)
-        print(f"[{msg}]")
-        if "skills" in executees and graphe["pistes"] and tour == 1:
-            executees.discard("skills")
-
-    agent_memoire(graphe)
-    gravite, motif = agent_verificateur(executees, graphe)
-    print(f"\n[Vérificateur] Gravité : {gravite} — {motif}")
-    for rep in graphe["repetitions"]:
-        print(f"[MÉMOIRE] Domaine répété : {rep}")
-
-    decisions = validation_humaine(graphe["actions"])
-    exporter_rapport(journal, graphe, gravite, motif, decisions)
-    print(f"\n[Rapport] Exporté dans {FICHIER_RAPPORT} (mémoire : {FICHIER_MEMOIRE})")
-
-
-if __name__ == "__main__":
-    main()
