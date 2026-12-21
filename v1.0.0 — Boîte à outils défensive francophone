@@ -1,0 +1,11 @@
+Première version stable de `cyber-francophone` (utilisation locale sur données fictives uniquement).
+
+### Contenu inclus
+* `menu.py` : lanceur unique (choix `1` à `5`)
+* `outils/check-mdp.py` : contrôle de structure et score d'un mot de passe fictif
+* `outils/check-email.py` : vérification d'en-têtes d'e-mail fictifs (`From`/`Reply-To`, SPF, DKIM, DMARC)
+* `outils/check-url.py` : inspection hors ligne d'une URL fictive
+* `outils/check-hash.py` : calcul et comparaison d'empreinte SHA-256
+* `outils/agent-triage.py` : routage automatique selon le type d'entrée fictive
+
+### Lancer le menu en une commande (macOS / Linux)
