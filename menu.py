@@ -7,12 +7,14 @@ outils = {
     "1": ("Tester un mot de passe fictif", "check-mdp.py"),
     "2": ("Analyser un e-mail fictif", "check-email.py"),
     "3": ("Vérifier une URL fictive", "check-url.py"),
+    "4": ("Calculer / vérifier un hash SHA-256", "check-hash.py"),
+    "5": ("Lancer l'agent de triage automatique", "agent-triage.py"),
 }
 
 for numero, (label, _) in outils.items():
     print(f"{numero}. {label}")
 
-choix = input("\nChoisis 1, 2 ou 3 : ").strip()
+choix = input("\nChoisis 1 à 5 : ").strip()
 if choix in outils:
     subprocess.run([sys.executable, str(dossier / outils[choix][1])])
 else:
