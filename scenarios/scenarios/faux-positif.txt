@@ -1,0 +1,3 @@
+From: equipe@association-exemple.fr
+Subject: Compte rendu de la reunion de mardi
+Message: Bonjour, la prochaine reunion aura lieu jeudi a 18h.
