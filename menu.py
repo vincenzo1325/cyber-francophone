@@ -2,7 +2,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-dossier = Path(__file__).parent
+dossier = Path(__file__).parent / "outils"
 outils = {
     "1": ("Tester un mot de passe fictif", "check-mdp.py"),
     "2": ("Analyser un e-mail fictif", "check-email.py"),
