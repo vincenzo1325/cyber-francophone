@@ -19,7 +19,8 @@ Boîte à outils défensive et pédagogique en français, exécutée **100 % en 
 ## Lancer la suite en local (macOS / Linux)
 
 ```bash
-mkdir -p outils skills && curl -fL -sS -o menu.py https://githubusercontent.com && curl -fL -sS -o skills/email.md https://githubusercontent.com && for f in check-mdp.py check-email.py check-url.py check-hash.py agent-triage.py agent-defensif.py; do curl -fL -sS -o "outils/f" "https://githubusercontent.com"; done && python3 menu.py
+mkdir -p outils skills && curl -fL -sS -o menu.py https://raw.githubusercontent.com/vincenzo1325/cyber-francophone/main/menu.py && curl -fL -sS -o skills/email.md https://raw.githubusercontent.com/vincenzo1325/cyber-francophone/main/skills/email.md && for f in check-mdp.py check-email.py check-url.py check-hash.py agent-triage.py agent-defensif.py; do curl -fL -sS -o "outils/$f" "https://raw.githubusercontent.com/vincenzo1325/cyber-francophone/main/outils/$f"; done && python3 menu.py
+
 ```
 
 ## Règle d'usage
