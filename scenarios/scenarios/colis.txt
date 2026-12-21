@@ -1,0 +1,3 @@
+From: suivi@transport-exemple.fr
+Subject: Colis bloque en douane
+Message: Regler les frais d'affranchissement sur http://colis.verify.exemple.xyz/suivi
