@@ -5,15 +5,27 @@
   <title>Tableau de bord défensif — cyber-francophone</title>
   <style>
     body {
-      font-family: -apple-system, BlinkMacSystemFont, sans-serif;
-      background: #0d1117;
-      color: #e6edf3;
+      font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+      background: radial-gradient(circle at top right, #d9eeff 0%, #f4f8fc 45%, #e8f1fa 100%);
+      color: #10243a;
       max-width: 920px;
-      margin: 2rem auto;
-      padding: 0 1rem;
+      min-height: 100vh;
+      margin: 0 auto;
+      padding: 2rem 1rem;
     }
-    h1 { color: #58a6ff; margin-bottom: 0.25rem; }
-    .sous-titre { color: #8b949e; margin-top: 0; }
+    h1 {
+      color: #0066cc;
+      letter-spacing: 0.02em;
+      margin-bottom: 0.25rem;
+    }
+    h2 {
+      color: #0b3c6d;
+      margin-top: 0;
+    }
+    .sous-titre {
+      color: #4a6583;
+      margin-top: 0;
+    }
     .zone-boutons {
       display: flex;
       gap: 0.75rem;
@@ -21,19 +33,25 @@
       margin: 1.5rem 0;
     }
     label.bouton {
-      background: #238636;
-      color: #fff;
-      padding: 0.6rem 1rem;
-      border-radius: 6px;
+      background: linear-gradient(135deg, #0084ff 0%, #005bb5 100%);
+      color: #ffffff;
+      padding: 0.65rem 1.05rem;
+      border-radius: 999px;
+      border: 1px solid #66b8ff;
+      box-shadow: 0 4px 14px rgba(0, 119, 230, 0.22);
       cursor: pointer;
       font-weight: 600;
     }
+    label.bouton:hover {
+      background: linear-gradient(135deg, #1a94ff 0%, #006ad1 100%);
+    }
     input[type="file"] { display: none; }
     .carte {
-      background: #161b22;
-      border: 1px solid #30363d;
-      border-radius: 8px;
-      padding: 1rem 1.25rem;
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid #bfd8f2;
+      border-radius: 12px;
+      box-shadow: 0 6px 20px rgba(16, 56, 102, 0.07);
+      padding: 1.1rem 1.35rem;
       margin-bottom: 1.25rem;
     }
     .entete-carte {
@@ -43,26 +61,39 @@
       gap: 1rem;
       flex-wrap: wrap;
     }
+    .entete-carte h2 { margin-bottom: 0.5rem; }
     select {
-      background: #0d1117;
-      color: #e6edf3;
-      border: 1px solid #30363d;
-      border-radius: 6px;
-      padding: 0.35rem 0.6rem;
+      background: #f4f9ff;
+      color: #0b3c6d;
+      border: 1px solid #8fc0f0;
+      border-radius: 8px;
+      padding: 0.4rem 0.7rem;
+      font-weight: 500;
+    }
+    code {
+      background: #e3f0fc;
+      color: #0052a3;
+      padding: 0.12rem 0.35rem;
+      border-radius: 4px;
     }
     table { width: 100%; border-collapse: collapse; margin-top: 0.5rem; }
     th, td {
       text-align: left;
-      padding: 0.5rem;
-      border-bottom: 1px solid #30363d;
+      padding: 0.55rem 0.5rem;
+      border-bottom: 1px solid #d6e6f7;
     }
-    .repete, .gravite-ELEVE { color: #f85149; font-weight: 600; }
-    .gravite-MODERE { color: #d29922; font-weight: 600; }
-    .gravite-FAIBLE { color: #3fb950; font-weight: 600; }
+    th {
+      color: #005bb5;
+      font-weight: 600;
+    }
+    .repete, .gravite-ELEVE { color: #c62828; font-weight: 600; }
+    .gravite-MODERE { color: #b26a00; font-weight: 600; }
+    .gravite-FAIBLE { color: #0077b6; font-weight: 600; }
     pre {
       white-space: pre-wrap;
       line-height: 1.5;
       margin: 0;
+      color: #16324f;
       font-family: ui-monospace, SFMono-Regular, monospace;
       font-size: 0.92rem;
     }
