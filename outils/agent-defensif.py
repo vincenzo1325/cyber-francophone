@@ -102,7 +102,21 @@ def agent_verificateur(taches, graphe):
     return "FAIBLE", "Aucun signal fort ou indice isolé à surveiller simplement."
 
 
-def exporter_rapport(taches, graphe, gravite, motif):
+def validation_humaine(actions):
+    decisions = []
+    uniques = list(dict.fromkeys(actions))
+    if not uniques:
+        return decisions
+
+    print("\n=== Validation humaine (simulation locale) ===")
+    for action in uniques:
+        rep = input(f"Approuver cette action : « {action} » ? (o/n) : ").strip().lower()
+        statut = "APPROUVÉE" if rep in ("o", "oui", "y", "yes") else "REFUSÉE"
+        decisions.append((action, statut))
+    return decisions
+
+
+def exporter_rapport(taches, graphe, gravite, motif, decisions):
     horodatage = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
     lignes = [
         f"## Rapport d'incident fictif ({horodatage})",
@@ -117,13 +131,16 @@ def exporter_rapport(taches, graphe, gravite, motif):
         lignes.append("### Domaines déjà vus (mémoire JSON)")
         lignes.extend(f"- {r}" for r in graphe["repetitions"])
     lignes.append("")
-    lignes.append("### Plan de défense recommandé")
-    lignes.extend([f"- {a}" for a in dict.fromkeys(graphe["actions"])] or ["- Aucune action urgente."])
+    lignes.append("### Plan de défense et décisions humaines")
+    if decisions:
+        lignes.extend(f"- `[{statut}]` {action}" for action, statut in decisions)
+    else:
+        lignes.append("- Aucune action urgente.")
     FICHIER_RAPPORT.write_text("\n".join(lignes) + "\n", encoding="utf-8")
 
 
 def main():
-    print("Agent défensif multi-rôles v2 (mode FICTIF hors ligne).")
+    print("Agent défensif multi-rôles v3 (mode FICTIF hors ligne).")
     print("Colle un scénario fictif (ligne vide pour lancer le planificateur) :")
     lignes = []
     while True:
@@ -150,13 +167,13 @@ def main():
 
     agent_memoire(graphe)
     gravite, motif = agent_verificateur(taches, graphe)
-    exporter_rapport(taches, graphe, gravite, motif)
-
     print(f"\n[Vérificateur] Gravité : {gravite} — {motif}")
-    if graphe["repetitions"]:
-        for rep in graphe["repetitions"]:
-            print(f"[MÉMOIRE] Domaine répété : {rep}")
-    print(f"[Rapport] Exporté dans {FICHIER_RAPPORT} (mémoire : {FICHIER_MEMOIRE})")
+    for rep in graphe["repetitions"]:
+        print(f"[MÉMOIRE] Domaine répété : {rep}")
+
+    decisions = validation_humaine(graphe["actions"])
+    exporter_rapport(taches, graphe, gravite, motif, decisions)
+    print(f"\n[Rapport] Exporté dans {FICHIER_RAPPORT} (mémoire : {FICHIER_MEMOIRE})")
 
 
 if __name__ == "__main__":
