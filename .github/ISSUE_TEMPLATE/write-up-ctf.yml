@@ -1,0 +1,51 @@
+name: Soumettre un write-up de CTF
+description: Partager une solution pédagogique d’un challenge explicitement autorisé.
+title: "[CTF] "
+labels: ["proposition", "ctf"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Ne soumettez que des challenges publiés par une plateforme qui autorise leur résolution. Expurgez les secrets et données personnelles. Pas de malware actif ni de cible réelle.
+  - type: input
+    id: platform
+    attributes:
+      label: Plateforme et challenge
+      description: Indiquez la plateforme, le nom du challenge et un lien public si disponible.
+    validations:
+      required: true
+  - type: dropdown
+    id: category
+    attributes:
+      label: Catégorie
+      options:
+        - Web
+        - Cryptographie
+        - Forensique
+        - Rétro-ingénierie
+        - Réseau
+        - Autre
+    validations:
+      required: true
+  - type: textarea
+    id: summary
+    attributes:
+      label: Résumé et démarche
+      description: Expliquez le raisonnement, les outils utilisés et les notions apprises, sans détailler d’attaque contre un système réel.
+      render: markdown
+    validations:
+      required: true
+  - type: textarea
+    id: defensive_lessons
+    attributes:
+      label: Leçons défensives
+      description: Quelles mesures de prévention, détection ou remédiation peut-on en tirer ?
+    validations:
+      required: true
+  - type: checkboxes
+    id: authorization
+    attributes:
+      label: Autorisation et sécurité
+      options:
+        - label: Ce challenge est un exercice autorisé et mon texte ne contient aucun secret, donnée personnelle, malware actif ou cible réelle non autorisée.
+          required: true

@@ -1,0 +1,44 @@
+name: Proposer un outil open source
+description: Présenter un outil libre à visée pédagogique ou défensive.
+title: "[Outil] "
+labels: ["proposition", "outil"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Proposez uniquement des outils légaux et défensifs. Ne joignez aucun binaire, secret, donnée personnelle ou cible réelle.
+  - type: input
+    id: tool_name
+    attributes:
+      label: Nom de l’outil
+      placeholder: Nom et lien vers le dépôt officiel
+    validations:
+      required: true
+  - type: input
+    id: license
+    attributes:
+      label: Licence
+      description: Indiquez la licence open source et, si possible, un lien vers son texte.
+    validations:
+      required: true
+  - type: textarea
+    id: purpose
+    attributes:
+      label: Usage pédagogique ou défensif
+      description: Quel problème légitime l’outil aide-t-il à résoudre ?
+    validations:
+      required: true
+  - type: textarea
+    id: safety
+    attributes:
+      label: Périmètre et précautions
+      description: Décrivez les conditions d’usage sûr et les limites éventuelles. Aucun test sur une cible non autorisée.
+    validations:
+      required: true
+  - type: checkboxes
+    id: confirmation
+    attributes:
+      label: Confirmation
+      options:
+        - label: J’ai vérifié que ma proposition ne contient ni secret, ni donnée personnelle, ni contenu malveillant actif.
+          required: true
