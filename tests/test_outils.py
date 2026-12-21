@@ -1,5 +1,7 @@
 import importlib.util
+import json
 from pathlib import Path
+import tempfile
 import unittest
 
 RACINE = Path(__file__).resolve().parent.parent
@@ -30,6 +32,46 @@ class TestAgentDefensif(unittest.TestCase):
         }
         gravite, _ = self.agent.agent_verificateur({"identite_email", "url_hors_ligne"}, graphe)
         self.assertEqual(gravite, "ÉLEVÉ")
+
+    def test_agent_skills_charge_une_fiche_markdown(self):
+        ancien_dossier = self.agent.DOSSIER_SKILLS
+        try:
+            with tempfile.TemporaryDirectory() as tmp:
+                dossier = Path(tmp)
+                (dossier / "test.md").write_text(
+                    "# Compétence : test\n"
+                    "mots_cles: colis, douane\n"
+                    "action: Vérifier sur le site officiel.\n",
+                    encoding="utf-8",
+                )
+                self.agent.DOSSIER_SKILLS = dossier
+                graphe = {"indices": [], "actions": [], "pistes": []}
+                trouve = self.agent.agent_skills(["Colis bloqué en douane"], graphe)
+                self.assertTrue(trouve)
+                self.assertIn("Skill test.md : colis, douane", graphe["indices"])
+                self.assertIn("Vérifier sur le site officiel.", graphe["actions"])
+        finally:
+            self.agent.DOSSIER_SKILLS = ancien_dossier
+
+    def test_agent_memoire_detecte_un_domaine_repete(self):
+        ancien_fichier = self.agent.FICHIER_MEMOIRE
+        try:
+            with tempfile.TemporaryDirectory() as tmp:
+                fichier = Path(tmp) / "memoire.json"
+                self.agent.FICHIER_MEMOIRE = fichier
+
+                g1 = {"domaines": {"domaine-fictif.xyz"}, "repetitions": []}
+                self.agent.agent_memoire(g1)
+                self.assertEqual(g1["repetitions"], [])
+
+                g2 = {"domaines": {"domaine-fictif.xyz"}, "repetitions": []}
+                self.agent.agent_memoire(g2)
+                self.assertEqual(g2["repetitions"], ["domaine-fictif.xyz (vu 2 fois)"])
+
+                contenu = json.loads(fichier.read_text(encoding="utf-8"))
+                self.assertEqual(contenu["domaines_vus"]["domaine-fictif.xyz"], 2)
+        finally:
+            self.agent.FICHIER_MEMOIRE = ancien_fichier
 
 if __name__ == "__main__":
     unittest.main()
