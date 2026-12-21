@@ -8,6 +8,9 @@ on:
     paths:
       - "outils/*.py"
 
+permissions:
+  contents: read
+
 jobs:
   syntaxe:
     runs-on: ubuntu-latest
