@@ -1,0 +1,7 @@
+From: support@banque-exemple.fr
+Reply-To: urgent@domaine-inconnu.xyz
+Authentication-Results: spf=fail dkim=fail dmarc=fail
+X-Lien: http://banque.login.verify.exemple.xyz/connexion
+path=/admin status=401
+path=/api/secret status=403
+path=/backup.zip status=404
