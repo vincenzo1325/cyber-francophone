@@ -1,9 +1,14 @@
+from datetime import datetime
 import ipaddress
+import json
+from pathlib import Path
 import re
 from urllib.parse import urlparse
 
 MOTS_PIEGES = ("login", "connexion", "verify", "securite", "urgent", "banque")
 RACCOURCISSEURS = ("bit.ly", "tinyurl.com", "t.co", "is.gd", "cutt.ly")
+FICHIER_MEMOIRE = Path("memoire-indices.json")
+FICHIER_RAPPORT = Path("rapport-incident.md")
 
 
 def planificateur(lignes):
@@ -27,6 +32,8 @@ def agent_email(lignes, graphe):
     d_reply = domaine(next((l for l in lignes if l.lower().startswith("reply-to:")), ""))
     auth = " ".join(l.lower() for l in lignes if l.lower().startswith("authentication-results:"))
 
+    if d_reply:
+        graphe["domaines"].add(d_reply)
     if d_from and d_reply and d_from != d_reply:
         graphe["indices"].append(f"Reply-To ({d_reply}) != From ({d_from})")
         graphe["actions"].append("Mettre le message en quarantaine et vérifier l'expéditeur.")
@@ -40,6 +47,8 @@ def agent_url(lignes, graphe):
     for url in urls:
         info = urlparse(url)
         hote = (info.hostname or "").lower()
+        if hote:
+            graphe["domaines"].add(hote)
         if info.scheme != "https":
             graphe["indices"].append(f"URL non chiffrée : {hote}")
         try:
@@ -67,8 +76,54 @@ def agent_journaux(lignes, graphe):
         )
 
 
+def agent_memoire(graphe):
+    memoire = {"domaines_vus": {}}
+    if FICHIER_MEMOIRE.is_file():
+        try:
+            memoire = json.loads(FICHIER_MEMOIRE.read_text(encoding="utf-8"))
+        except json.JSONDecodeError:
+            memoire = {"domaines_vus": {}}
+
+    vus = memoire.setdefault("domaines_vus", {})
+    for dom in sorted(graphe["domaines"]):
+        vus[dom] = vus.get(dom, 0) + 1
+        if vus[dom] >= 2:
+            graphe["repetitions"].append(f"{dom} (vu {vus[dom]} fois)")
+
+    FICHIER_MEMOIRE.write_text(json.dumps(memoire, indent=2, ensure_ascii=False), encoding="utf-8")
+
+
+def agent_verificateur(taches, graphe):
+    score = len(graphe["indices"]) + 2 * len(graphe["repetitions"])
+    if len(taches) >= 2 or score >= 5:
+        return "ÉLEVÉ", "Plusieurs signaux corrélés entre sous-agents ou domaine répété."
+    if score >= 2:
+        return "MODÉRÉ", "Signaux présents mais limités à un seul volet d'analyse."
+    return "FAIBLE", "Aucun signal fort ou indice isolé à surveiller simplement."
+
+
+def exporter_rapport(taches, graphe, gravite, motif):
+    horodatage = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    lignes = [
+        f"## Rapport d'incident fictif ({horodatage})",
+        f"- **Gravité** : `{gravite}` ({motif})",
+        f"- **Sous-agents activés** : {', '.join(taches) or 'aucun'}",
+        "",
+        "### Indices retenus",
+    ]
+    lignes.extend([f"- {i}" for i in graphe["indices"]] or ["- Aucun indice suspect."])
+    if graphe["repetitions"]:
+        lignes.append("")
+        lignes.append("### Domaines déjà vus (mémoire JSON)")
+        lignes.extend(f"- {r}" for r in graphe["repetitions"])
+    lignes.append("")
+    lignes.append("### Plan de défense recommandé")
+    lignes.extend([f"- {a}" for a in dict.fromkeys(graphe["actions"])] or ["- Aucune action urgente."])
+    FICHIER_RAPPORT.write_text("\n".join(lignes) + "\n", encoding="utf-8")
+
+
 def main():
-    print("Agent défensif multi-rôles (mode FICTIF hors ligne).")
+    print("Agent défensif multi-rôles v2 (mode FICTIF hors ligne).")
     print("Colle un scénario fictif (ligne vide pour lancer le planificateur) :")
     lignes = []
     while True:
@@ -81,7 +136,7 @@ def main():
         print("Aucune donnée fictive saisie.")
         return
 
-    graphe = {"indices": [], "actions": []}
+    graphe = {"indices": [], "actions": [], "domaines": set(), "repetitions": []}
     taches = planificateur(lignes)
     print(f"\n[Planificateur] Sous-agents activés : {', '.join(taches) or 'aucun'}")
 
@@ -93,18 +148,16 @@ def main():
     for tache in taches:
         registre[tache](lignes, graphe)
 
-    print("\n=== Graphe d'indices ===")
-    if not graphe["indices"]:
-        print("[OK] Aucun signal suspect détecté.")
-    for indice in graphe["indices"]:
-        print(f"[ALERTE] {indice}")
+    agent_memoire(graphe)
+    gravite, motif = agent_verificateur(taches, graphe)
+    exporter_rapport(taches, graphe, gravite, motif)
 
-    if graphe["actions"]:
-        print("\n=== Plan de défense recommandé ===")
-        for action in dict.fromkeys(graphe["actions"]):
-            print(f"-> {action}")
+    print(f"\n[Vérificateur] Gravité : {gravite} — {motif}")
+    if graphe["repetitions"]:
+        for rep in graphe["repetitions"]:
+            print(f"[MÉMOIRE] Domaine répété : {rep}")
+    print(f"[Rapport] Exporté dans {FICHIER_RAPPORT} (mémoire : {FICHIER_MEMOIRE})")
 
 
 if __name__ == "__main__":
     main()
-
