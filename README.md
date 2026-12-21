@@ -1,3 +1,4 @@
+<img width="1344" height="756" alt="image_ab152d6" src="https://github.com/user-attachments/assets/24f8fd77-258a-4920-926a-ba7b49714971" />
 # cyber-francophone
 
 Boîte à outils défensive et pédagogique en français, exécutée **100 % en local et hors ligne** sur des données fictives uniquement.
