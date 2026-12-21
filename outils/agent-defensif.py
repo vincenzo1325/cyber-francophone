@@ -246,3 +246,22 @@ def main():
         nouveaux_indices = False
         for tache in taches:
             executees.add(tache)
+            nouveaux_indices |= registre[tache](lignes, graphe)
+        msg = f"Tour {tour} : {', '.join(taches)} -> {'nouveaux indices' if nouveaux_indices else 'aucun nouvel indice'}"
+        journal.append(msg)
+        print(f"[{msg}]")
+        if "skills" in executees and graphe["pistes"] and tour == 1:
+            executees.discard("skills")
+
+    agent_memoire(graphe)
+    gravite, motif = agent_verificateur(executees, graphe)
+    print(f"\n[Vérificateur] Gravité : {gravite} — {motif}")
+    for rep in graphe["repetitions"]:
+        print(f"[MÉMOIRE] Domaine répété : {rep}")
+
+    decisions = validation_humaine(graphe["actions"])
+    exporter_rapport(journal, graphe, gravite, motif, decisions)
+    print(f"\n[Rapport] Exporté dans {FICHIER_RAPPORT} (mémoire : {FICHIER_MEMOIRE})")
+
+if __name__ == "__main__":
+    main()
