@@ -21,3 +21,27 @@ jobs:
           python-version: "3.12"
       - name: Vérifier la syntaxe des scripts
         run: python3 -m py_compile outils/*.py
+name: Vérification Python
+
+on:
+  push:
+    paths:
+      - "outils/*.py"
+      - "tests/*.py"
+  pull_request:
+    paths:
+      - "outils/*.py"
+      - "tests/*.py"
+
+jobs:
+  syntaxe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Vérifier la syntaxe et lancer les tests unitaires
+        run: |
+          python3 -m py_compile outils/*.py
+          python3 -m unittest discover -s tests -v
