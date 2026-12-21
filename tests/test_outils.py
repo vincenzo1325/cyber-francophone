@@ -73,9 +73,18 @@ class TestAgentDefensif(unittest.TestCase):
         finally:
             self.agent.FICHIER_MEMOIRE = ancien_fichier
 
-if __name__ == "__main__":
-    unittest.main()
     def test_check_texte_detecte_homographe_et_invisible(self):
         mod = charger_module("check_texte", RACINE / "outils" / "check-texte.py")
         alertes = mod.analyser_texte("b\u0430nque\u200b-exemple.fr")
         self.assertEqual(len(alertes), 2)
+
+    def test_check_fichier_detecte_double_extension_et_rlo(self):
+        mod = charger_module("check_fichier", RACINE / "outils" / "check-fichier.py")
+        alertes = mod.analyser_nom_fichier("facture\u202efdp.exe")
+        self.assertTrue(any("RLO/LRO" in a for a in alertes))
+        self.assertTrue(any(".exe" in a for a in alertes))
+        double = mod.analyser_nom_fichier("facture.pdf.exe")
+        self.assertTrue(any("Double extension" in a for a in double))
+
+if __name__ == "__main__":
+    unittest.main()
