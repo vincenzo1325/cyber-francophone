@@ -1,3 +1,4 @@
+<img width="1344" height="756" alt="image_ab152d6" src="https://github.com/user-attachments/assets/0aa849bd-ca64-4084-a616-9ec9107a4ad7" />
 # Cyber francophone
 
 Bienvenue dans une communauté francophone dédiée à l’apprentissage de la cybersécurité **éducative, légale et défensive**. On y partage des ressources, des questions, des ateliers et des retours d’expérience dans un cadre bienveillant.
