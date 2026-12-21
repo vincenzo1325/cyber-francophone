@@ -7,6 +7,7 @@ from urllib.parse import urlparse
 
 MOTS_PIEGES = ("login", "connexion", "verify", "securite", "urgent", "banque")
 RACCOURCISSEURS = ("bit.ly", "tinyurl.com", "t.co", "is.gd", "cutt.ly")
+DOSSIER_SKILLS = Path("skills")
 FICHIER_MEMOIRE = Path("memoire-indices.json")
 FICHIER_RAPPORT = Path("rapport-incident.md")
 
@@ -76,6 +77,27 @@ def agent_journaux(lignes, graphe):
         )
 
 
+def agent_skills(lignes, graphe):
+    if not DOSSIER_SKILLS.is_dir():
+        return
+    texte = "\n".join(lignes).lower()
+    for fiche in sorted(DOSSIER_SKILLS.glob("*.md")):
+        mots = []
+        action = ""
+        for ligne in fiche.read_text(encoding="utf-8").splitlines():
+            propre = ligne.strip()
+            if propre.lower().startswith("mots_cles:"):
+                brut = propre.split(":", 1)[1]
+                mots = [m.strip().lower() for m in brut.split(",") if m.strip()]
+            elif propre.lower().startswith("action:"):
+                action = propre.split(":", 1)[1].strip()
+        trouves = [m for m in mots if m in texte]
+        if trouves:
+            graphe["indices"].append(f"Skill {fiche.name} : {', '.join(trouves)}")
+            if action:
+                graphe["actions"].append(action)
+
+
 def agent_memoire(graphe):
     memoire = {"domaines_vus": {}}
     if FICHIER_MEMOIRE.is_file():
@@ -140,7 +162,7 @@ def exporter_rapport(taches, graphe, gravite, motif, decisions):
 
 
 def main():
-    print("Agent défensif multi-rôles v3 (mode FICTIF hors ligne).")
+    print("Agent défensif multi-rôles v4 (mode FICTIF hors ligne + skills).")
     print("Colle un scénario fictif (ligne vide pour lancer le planificateur) :")
     lignes = []
     while True:
@@ -165,6 +187,7 @@ def main():
     for tache in taches:
         registre[tache](lignes, graphe)
 
+    agent_skills(lignes, graphe)
     agent_memoire(graphe)
     gravite, motif = agent_verificateur(taches, graphe)
     print(f"\n[Vérificateur] Gravité : {gravite} — {motif}")
