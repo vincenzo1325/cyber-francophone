@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Tableau de bord défensif — cyber-francophone</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #0d1117;
+      color: #e6edf3;
+      max-width: 920px;
+      margin: 2rem auto;
+      padding: 0 1rem;
+    }
+    h1 { color: #58a6ff; margin-bottom: 0.25rem; }
+    .sous-titre { color: #8b949e; margin-top: 0; }
+    .zone-boutons {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+      margin: 1.5rem 0;
+    }
+    label.bouton {
+      background: #238636;
+      color: #fff;
+      padding: 0.6rem 1rem;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    input[type="file"] { display: none; }
+    .carte {
+      background: #161b22;
+      border: 1px solid #30363d;
+      border-radius: 8px;
+      padding: 1rem 1.25rem;
+      margin-bottom: 1.25rem;
+    }
+    table { width: 100%; border-collapse: collapse; margin-top: 0.5rem; }
+    th, td {
+      text-align: left;
+      padding: 0.5rem;
+      border-bottom: 1px solid #30363d;
+    }
+    .repete { color: #f85149; font-weight: 600; }
+    pre {
+      white-space: pre-wrap;
+      line-height: 1.5;
+      margin: 0;
+      font-family: ui-monospace, SFMono-Regular, monospace;
+      font-size: 0.92rem;
+    }
+  </style>
+</head>
+<body>
+  <h1>Tableau de bord défensif (hors ligne)</h1>
+  <p class="sous-titre">Sélectionne tes fichiers locaux <code>memoire-indices.json</code> et <code>rapport-incident.md</code> (rien ne quitte ton Mac).</p>
+
+  <div class="zone-boutons">
+    <label class="bouton">
+      Charger memoire-indices.json
+      <input type="file" id="input-memoire" accept=".json">
+    </label>
+    <label class="bouton">
+      Charger rapport-incident.md
+      <input type="file" id="input-rapport" accept=".md,.txt">
+    </label>
+  </div>
+
+  <div class="carte">
+    <h2>Mémoire des domaines fictifs</h2>
+    <div id="bloc-memoire">Aucun fichier chargé.</div>
+  </div>
+
+  <div class="carte">
+    <h2>Dernier rapport d'incident</h2>
+    <pre id="bloc-rapport">Aucun fichier chargé.</pre>
+  </div>
+
+  <script>
+    document.getElementById("input-memoire").addEventListener("change", async (e) => {
+      const fichier = e.target.files[0];
+      if (!fichier) return;
+      const cible = document.getElementById("bloc-memoire");
+      try {
+        const data = JSON.parse(await fichier.text());
+        const entrees = Object.entries(data.domaines_vus || {}).sort((a, b) => b[1] - a[1]);
+        if (!entrees.length) {
+          cible.textContent = "Mémoire vide.";
+          return;
+        }
+        const table = document.createElement("table");
+        table.innerHTML = "<thead><tr><th>Domaine fictif</th><th>Occurrences</th><th>Statut</th></tr></thead>";
+        const tbody = document.createElement("tbody");
+        for (const [dom, nb] of entrees) {
+          const tr = document.createElement("tr");
+          const tdDom = document.createElement("td");
+          tdDom.textContent = dom;
+          const tdNb = document.createElement("td");
+          tdNb.textContent = String(nb);
+          const tdStatut = document.createElement("td");
+          tdStatut.textContent = nb >= 2 ? "Répété" : "Vu 1 fois";
+          if (nb >= 2) tdStatut.className = "repete";
+          tr.append(tdDom, tdNb, tdStatut);
+          tbody.appendChild(tr);
+        }
+        table.appendChild(tbody);
+        cible.replaceChildren(table);
+      } catch {
+        cible.textContent = "Impossible de lire ce fichier JSON.";
+      }
+    });
+
+    document.getElementById("input-rapport").addEventListener("change", async (e) => {
+      const fichier = e.target.files[0];
+      if (!fichier) return;
+      document.getElementById("bloc-rapport").textContent = await fichier.text();
+    });
+  </script>
+</body>
+</html>
